@@ -1,9 +1,6 @@
 name: Publish a tested stable release
 
 on:
-  push:
-    branches: [main]
-    paths: ['.github/release-requests/v1.0.0']
   workflow_dispatch:
     inputs:
       version:
@@ -30,13 +27,10 @@ jobs:
       - name: Verify version and changelog
         shell: bash
         env:
-          RELEASE_VERSION: ${{ github.event_name == 'push' && 'v1.0.0' || inputs.version }}
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           [[ "$RELEASE_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-          if [[ "$GITHUB_EVENT_NAME" == 'push' ]]; then
-            [[ "$(cat .github/release-requests/v1.0.0)" == 'v1.0.0' ]]
-          fi
           version="${RELEASE_VERSION#v}"
           python -c 'import re,sys; from pathlib import Path; raise SystemExit(not re.search(r"^##\s+\[?v?" + re.escape(sys.argv[1]) + r"\]?(?=\s|$)", Path("CHANGELOG.md").read_text(encoding="utf-8"), re.M))' "$version"
 
@@ -55,7 +49,7 @@ jobs:
       - name: Package the tested commit
         shell: bash
         env:
-          RELEASE_VERSION: ${{ github.event_name == 'push' && 'v1.0.0' || inputs.version }}
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           mkdir dist
@@ -86,7 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_VERSION: ${{ github.event_name == 'push' && 'v1.0.0' || inputs.version }}
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           [[ "$RELEASE_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
@@ -94,15 +88,23 @@ jobs:
           ( cd dist && sha256sum --check --strict SHA256SUMS )
           file="FixMyNetwork-$RELEASE_VERSION.zip"
           gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$RELEASE_VERSION" -f "sha=$GITHUB_SHA" --silent
-          gh release create "$RELEASE_VERSION" "dist/$file" dist/SHA256SUMS \
-            --draft --verify-tag --title "FixMyNetwork $RELEASE_VERSION" --generate-notes
-          release_id="$(gh api "repos/$GH_REPO/releases?per_page=30" --jq ".[] | select(.tag_name == \"$RELEASE_VERSION\" and .draft) | .id")"
+          release_id="$(gh api --method POST "repos/$GH_REPO/releases" \
+            -f tag_name="$RELEASE_VERSION" -f name="FixMyNetwork $RELEASE_VERSION" \
+            -F draft=true -F generate_release_notes=true --jq '.id')"
           [[ "$release_id" =~ ^[0-9]+$ ]]
+          for asset in "$file" SHA256SUMS; do
+            if [[ "$asset" == "$file" ]]; then mime=application/zip; else mime=text/plain; fi
+            # Exact component names are derived from a validated semantic version.
+            curl --fail-with-body --silent --show-error --max-time 45 --output /dev/null \
+              --header "Authorization: Bearer $GH_TOKEN" --header "Content-Type: $mime" \
+              --data-binary "@dist/$asset" \
+              "https://uploads.github.com/repos/$GH_REPO/releases/$release_id/assets?name=$asset"
+          done
           remote_digest="$(gh api "repos/$GH_REPO/releases/$release_id/assets" --jq ".[] | select(.name == \"$file\") | .digest")"
           local_digest="$(cut -d ' ' -f1 dist/SHA256SUMS)"
           [[ "$remote_digest" == "sha256:$local_digest" ]]
           remote_sums="$(gh api "repos/$GH_REPO/releases/$release_id/assets" --jq '.[] | select(.name == "SHA256SUMS") | .digest')"
           [[ "$remote_sums" == "sha256:$(sha256sum dist/SHA256SUMS | cut -d ' ' -f1)" ]]
-          gh release edit "$RELEASE_VERSION" --draft=false --latest
+          gh api --method PATCH "repos/$GH_REPO/releases/$release_id" -F draft=false -f make_latest=true --silent
           [[ "$(gh api "repos/$GH_REPO/releases/latest" --jq '.tag_name')" == "$RELEASE_VERSION" ]]
           [[ "$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_VERSION" --jq '.object.sha')" == "$GITHUB_SHA" ]]
