@@ -1,0 +1,13 @@
+# Suggested GitHub labels to configure at repository bootstrap.
+- name: good first issue
+  color: "7057ff"
+  description: Small, scoped work suitable for a first contribution
+- name: help wanted
+  color: "008672"
+  description: Maintainers welcome community help or real-device evidence
+- name: diagnostics
+  color: "1d76db"
+  description: Native collectors, observations and structured reports
+- name: hardware validation
+  color: "e4e669"
+  description: Needs evidence from an affected physical device

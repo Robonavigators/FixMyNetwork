@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>FixMyNetwork • Network report</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<a class="skip" href="#report">Skip to report</a>
+<header class="top">
+ <div class="bar">
+  <div class="brand">
+   <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M6 13a16 16 0 0 1 20 0M10 17a10 10 0 0 1 12 0M13 21a5 5 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="25" r="1.6" fill="currentColor"/></svg>
+   <div><strong>FixMyNetwork</strong><small>by Robonavigators</small></div>
+  </div>
+  <div class="actions" aria-label="Report actions">
+   <button type="button" id="theme" aria-label="Switch color theme">Dark mode</button>
+   <button type="button" id="json-export" disabled>JSON</button>
+   <button type="button" id="html-export" disabled>HTML</button>
+   <button type="button" id="print" disabled>Print / PDF</button>
+  </div>
+ </div>
+</header>
+<main id="report" tabindex="-1">
+ <div id="demo-banner" class="demo" hidden><strong>Demonstration</strong><span>Illustrative sample data. No network was measured and no repairs were performed.</span></div>
+ <section class="hero" aria-labelledby="report-title">
+  <div class="hero-content">
+   <p class="eyebrow">Robonavigators • Network diagnostics</p>
+   <h1 id="report-title">Network report</h1>
+   <p class="tagline">Your network. Your AI. Your solution.</p>
+   <p class="hero-meta"><span id="status" class="chip">Not assessed</span><span id="timestamp"></span></p>
+  </div>
+  <div class="health"><div id="gauge" class="gauge"><div><strong id="score">—</strong><small id="score-unit">/ 100</small></div></div><div><strong>Health score</strong><p id="coverage">Coverage unavailable</p></div></div>
+ </section>
+ <p id="notice" class="notice" role="status" hidden></p>
+ <noscript><p class="notice">Enable JavaScript in this local file to see the report. Nothing is sent to a server.</p></noscript>
+ <div class="summary" id="summary" aria-label="Diagnostic totals"></div>
+ <div class="split">
+  <section class="panel" aria-labelledby="topology-title">
+   <div class="heading"><p class="kicker">01 / Connection path</p><h2 id="topology-title">Network topology</h2><p>Choose a node to see what was actually checked.</p></div>
+   <div id="topology" class="topology" aria-label="Network overview"></div>
+   <div id="topology-note" class="topology-note" aria-live="polite"></div>
+  </section>
+  <section class="panel" aria-labelledby="device-title">
+   <div class="heading"><p class="kicker">02 / Local machine</p><h2 id="device-title">Device &amp; scope</h2><p>What this report could observe.</p></div>
+   <dl id="device" class="device"></dl>
+  </section>
+ </div>
+ <section class="panel" aria-labelledby="findings-title">
+  <div class="heading"><p class="kicker">03 / Interpretation</p><h2 id="findings-title">Findings &amp; next steps</h2><p>Likely causes are interpretations, not measurements.</p></div>
+  <div id="findings" class="cards"></div>
+ </section>
+ <section class="panel" aria-labelledby="signals-title">
+  <div class="heading"><p class="kicker">04 / Recorded values</p><h2 id="signals-title">Measurements</h2><p>Only series present in the report are plotted.</p></div>
+  <div id="charts" class="cards"></div>
+ </section>
+ <section class="panel" aria-labelledby="checks-title">
+  <div class="heading"><p class="kicker">05 / Read-only evidence</p><h2 id="checks-title">Diagnostics &amp; command history</h2><p>Expand a check for observations and any command recorded.</p></div>
+  <div id="checks" class="checks"></div>
+ </section>
+ <section class="panel" aria-labelledby="repairs-title">
+  <div class="heading"><p class="kicker">06 / Changes</p><h2 id="repairs-title">Repair record</h2><p>Changes, verification and rollback are shown separately.</p></div>
+  <div id="repairs" class="cards"></div>
+ </section>
+ <footer><strong>FixMyNetwork</strong><span>Developed by RAYYAN SHARFAZ · Robonavigators</span><span>Offline report. No telemetry.</span></footer>
+</main>
+<script id="report-data" type="application/json">{{DATA}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

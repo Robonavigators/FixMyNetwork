@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+fixmynetwork-report/
+dist/
+test-results/
+playwright-report/

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="420" viewBox="0 0 1080 420" role="img" aria-labelledby="title desc">
+<title id="title">FixMyNetwork report overview</title><desc id="desc">Illustrative mock-up of the offline network report with status, topology, and checks. These are not real measurements.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#172b54"/><stop offset="1" stop-color="#08142b"/></linearGradient></defs>
+<rect width="1080" height="420" rx="24" fill="url(#bg)"/>
+<rect x="42" y="30" width="42" height="42" rx="10" fill="#4bb1ff"/><path d="M51 58h6l5-12 7 16 5-8h3" stroke="#08142b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="system-ui,sans-serif"><text x="96" y="51" fill="#fff" font-size="22" font-weight="700">FixMyNetwork</text><text x="96" y="71" fill="#acc5e7" font-size="13">Robonavigators · Offline report</text>
+<rect x="818" y="39" width="220" height="25" rx="12.5" fill="#263b60"/><text x="928" y="56" fill="#b8cde9" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1">REPORT ILLUSTRATION</text>
+<rect x="42" y="102" width="270" height="269" rx="16" fill="#142749" stroke="#2a426b"/>
+<rect x="326" y="102" width="390" height="269" rx="16" fill="#142749" stroke="#2a426b"/>
+<rect x="730" y="102" width="308" height="269" rx="16" fill="#142749" stroke="#2a426b"/>
+<g font-size="14" fill="#b8cde9"><text x="64" y="136">NETWORK HEALTH</text><text x="350" y="136">CONNECTION PATH</text><text x="754" y="136">DIAGNOSTIC CHECKS</text></g>
+<circle cx="177" cy="226" r="58" fill="none" stroke="#2a426b" stroke-width="10"/>
+<path d="M177 168a58 58 0 1 1-55.2 75.9" fill="none" stroke="#4bb1ff" stroke-width="10" stroke-linecap="round"/>
+<text x="177" y="238" text-anchor="middle" fill="#fff" font-size="34" font-weight="700">76</text>
+<text x="177" y="319" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">One issue to review</text>
+<line x1="397" y1="222" x2="650" y2="222" stroke="#436496" stroke-width="3" stroke-dasharray="6 6"/>
+<g fill="#213c64" stroke="#4bb1ff"><circle cx="393" cy="222" r="22"/><circle cx="521" cy="222" r="22"/></g><circle cx="649" cy="222" r="22" fill="#57452e" stroke="#ffcf78"/>
+<g fill="#d7e6f9" text-anchor="middle" font-size="14"><text x="393" y="276">This device</text><text x="521" y="276">Gateway</text><text x="649" y="276">Internet</text></g>
+<text x="350" y="330" fill="#acc5e7" font-size="14">Measured and untested paths are separate.</text>
+<g fill="#243c61"><rect x="754" y="160" width="260" height="42" rx="9"/><rect x="754" y="211" width="260" height="42" rx="9"/><rect x="754" y="262" width="260" height="42" rx="9"/></g>
+<g font-size="14" fill="#fff"><text x="768" y="186">Adapter link</text><text x="768" y="237">DNS resolution</text><text x="768" y="288">Optional probes</text></g>
+<g text-anchor="end" font-size="12" font-weight="700"><text x="998" y="186" fill="#7ce6bb">PASS</text><text x="998" y="237" fill="#ffcf78">CHECK</text><text x="998" y="288" fill="#b8cde9">UNTESTED</text></g>
+<text x="42" y="400" fill="#acc5e7" font-size="13">Illustrative values only · No device data</text></g></svg>

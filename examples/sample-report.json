@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-01T10:42:00+00:00",
+  "mode": "demo",
+  "device": {
+    "platform": "Linux",
+    "release": "6.x · sample",
+    "distribution": "Ubuntu · sample",
+    "privilege": "standard",
+    "remote_session": "unknown"
+  },
+  "scope": {
+    "target_provided": true,
+    "online": true
+  },
+  "checks": [
+    {
+      "id": "adapters",
+      "title": "Network adapter",
+      "status": "pass",
+      "summary": "One connected adapter.",
+      "evidence": []
+    },
+    {
+      "id": "wifi_signal",
+      "title": "Wi-Fi signal",
+      "status": "pass",
+      "summary": "Signal was stable in the sample.",
+      "evidence": [
+        "Signal reading shown for illustration."
+      ],
+      "unit": "dBm",
+      "samples": [
+        -49
+      ]
+    },
+    {
+      "id": "ethernet",
+      "title": "Ethernet",
+      "status": "untested",
+      "summary": "No wired link tested.",
+      "evidence": []
+    },
+    {
+      "id": "default_route",
+      "title": "Default route",
+      "status": "pass",
+      "summary": "One IPv4 default route configured.",
+      "evidence": []
+    },
+    {
+      "id": "gateway",
+      "title": "Gateway reachability",
+      "status": "pass",
+      "summary": "The sample gateway answered.",
+      "evidence": []
+    },
+    {
+      "id": "address_ipv4",
+      "title": "IPv4 configuration",
+      "status": "pass",
+      "summary": "One non-loopback address assigned.",
+      "evidence": []
+    },
+    {
+      "id": "address_ipv6",
+      "title": "IPv6 configuration",
+      "status": "untested",
+      "summary": "IPv6 Internet path was not tested.",
+      "evidence": []
+    },
+    {
+      "id": "dns_resolution",
+      "title": "DNS resolution",
+      "status": "fail",
+      "summary": "The sample lookup timed out.",
+      "evidence": [
+        "Scoped lookup returned no answer."
+      ]
+    },
+    {
+      "id": "latency",
+      "title": "Scoped latency",
+      "status": "pass",
+      "summary": "Five illustrative ICMP replies.",
+      "evidence": [],
+      "unit": "ms",
+      "samples": [
+        18,
+        25,
+        21,
+        26,
+        19
+      ]
+    },
+    {
+      "id": "packet_loss",
+      "title": "Packet loss",
+      "status": "warn",
+      "summary": "One illustrative burst lost a reply.",
+      "evidence": [],
+      "unit": "%",
+      "samples": [
+        0,
+        0,
+        20,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "speed",
+      "title": "Internet speed",
+      "status": "untested",
+      "summary": "Not run. Speed tests require separate consent.",
+      "evidence": []
+    }
+  ],
+  "findings": [
+    {
+      "title": "Name lookup timed out",
+      "severity": "high",
+      "explanation": "The gateway replied, but the selected DNS lookup did not. That suggests a resolver or upstream path problem, not proof of an adapter failure.",
+      "recommendation": "Check resolver configuration and repeat the same lookup.",
+      "check_ids": [
+        "dns_resolution",
+        "gateway"
+      ]
+    }
+  ],
+  "repairs": [
+    {
+      "title": "Inspect the configured resolver",
+      "verification": "Sample: repeated scoped lookup returned an answer.",
+      "rollback": "Not needed in this example.",
+      "before": "Resolver could not be reached in the sample.",
+      "after": "Backup resolver replied.",
+      "status": "completed"
+    },
+    {
+      "title": "Verify search domains",
+      "verification": "An internal lookup still failed in this example.",
+      "rollback": "Illustrative rollback restored the previous selection.",
+      "before": "Search domain not verified.",
+      "after": "No change.",
+      "status": "failed"
+    },
+    {
+      "title": "Run a follow-up over Ethernet",
+      "verification": "Not yet measured.",
+      "rollback": "",
+      "before": "",
+      "after": "",
+      "status": "pending"
+    }
+  ],
+  "health": {
+    "score": 81,
+    "assessed": 8,
+    "total": 11
+  }
+}

@@ -1,0 +1,3 @@
+# Gemini CLI entry point
+
+Read and follow [AGENTS.md](AGENTS.md) before running commands. It contains the project workflow, safety requirements, and reporting rules.

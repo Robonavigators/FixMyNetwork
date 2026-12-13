@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FixMyNetwork report 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "mode": {
+      "enum": [
+        "live",
+        "demo"
+      ]
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "release": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "distribution": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "privilege": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "remote_session": {
+          "type": "string",
+          "maxLength": 600
+        }
+      },
+      "required": [
+        "platform",
+        "release",
+        "privilege",
+        "remote_session"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "online": {
+          "type": "boolean"
+        },
+        "target_provided": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "online",
+        "target_provided"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,60}$"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "warn",
+              "fail",
+              "untested",
+              "unavailable"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 600
+            },
+            "maxItems": 16
+          },
+          "command": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -1000000000000.0,
+              "maximum": 1000000000000.0
+            },
+            "maxItems": 100
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 600
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "summary",
+          "evidence"
+        ]
+      },
+      "maxItems": 100
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "severity": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "explanation": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "recommendation": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "check_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_-]{1,60}$"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "title",
+          "severity",
+          "explanation",
+          "recommendation",
+          "check_ids"
+        ]
+      },
+      "maxItems": 30
+    },
+    "repairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "completed",
+              "failed",
+              "rolled_back",
+              "partial",
+              "skipped"
+            ]
+          },
+          "before": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "after": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "verification": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "rollback": {
+            "type": "string",
+            "maxLength": 600
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ]
+      },
+      "maxItems": 50
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "assessed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "score",
+        "assessed",
+        "total"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_at",
+    "mode",
+    "device",
+    "scope",
+    "checks",
+    "findings",
+    "repairs",
+    "health"
+  ]
+}

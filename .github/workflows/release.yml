@@ -1,0 +1,102 @@
+name: Publish a tested stable release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable semantic version (for example, v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fixmynetwork-stable-release
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Robonavigators/FixMyNetwork'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify version and changelog
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          version="${RELEASE_VERSION#v}"
+          python -c 'import re,sys; from pathlib import Path; raise SystemExit(not re.search(r"^##\s+\[?v?" + re.escape(sys.argv[1]) + r"\]?(?=\s|$)", Path("CHANGELOG.md").read_text(encoding="utf-8"), re.M))' "$version"
+
+  validate:
+    needs: gate
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Package the tested commit
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir dist
+          file="FixMyNetwork-$RELEASE_VERSION.zip"
+          git archive --format=zip --prefix="FixMyNetwork-$RELEASE_VERSION/" -o "dist/$file" "$GITHUB_SHA"
+          unzip -tq "dist/$file"
+          ( cd dist && sha256sum "$file" > SHA256SUMS )
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: stable-release-package
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: stable-release-package
+          path: dist/
+      - name: Verify files and publish the checked version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')" == "$GITHUB_SHA" ]]
+          ( cd dist && sha256sum --check --strict SHA256SUMS )
+          file="FixMyNetwork-$RELEASE_VERSION.zip"
+          gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$RELEASE_VERSION" -f "sha=$GITHUB_SHA" --silent
+          gh release create "$RELEASE_VERSION" "dist/$file" dist/SHA256SUMS \
+            --draft --verify-tag --title "FixMyNetwork $RELEASE_VERSION" --generate-notes
+          release_id="$(gh api "repos/$GH_REPO/releases?per_page=30" --jq ".[] | select(.tag_name == \"$RELEASE_VERSION\" and .draft) | .id")"
+          [[ "$release_id" =~ ^[0-9]+$ ]]
+          remote_digest="$(gh api "repos/$GH_REPO/releases/$release_id/assets" --jq ".[] | select(.name == \"$file\") | .digest")"
+          local_digest="$(cut -d ' ' -f1 dist/SHA256SUMS)"
+          [[ "$remote_digest" == "sha256:$local_digest" ]]
+          remote_sums="$(gh api "repos/$GH_REPO/releases/$release_id/assets" --jq '.[] | select(.name == "SHA256SUMS") | .digest')"
+          [[ "$remote_sums" == "sha256:$(sha256sum dist/SHA256SUMS | cut -d ' ' -f1)" ]]
+          gh release edit "$RELEASE_VERSION" --draft=false --latest
+          [[ "$(gh api "repos/$GH_REPO/releases/latest" --jq '.tag_name')" == "$RELEASE_VERSION" ]]
+          [[ "$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_VERSION" --jq '.object.sha')" == "$GITHUB_SHA" ]]
