@@ -2,7 +2,7 @@
 
 The project uses [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] (candidate; not published)
+## [1.0.0]
 
 - Added the local, read-only diagnostic runner and offline HTML reporting.
 - Added structured reports and review-only repair plans.
