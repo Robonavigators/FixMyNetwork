@@ -2,6 +2,8 @@
 
 Start with the symptom, the affected OS/version, and what changed. A small patch with a redacted fixture usually lands faster than an overhaul. Use the templates for bugs, features and unsupported setups. Please don’t share real addresses, proxy URLs, serial numbers, Wi-Fi names, captures, or credentials.
 
+All contributors are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Build and test
 
 Use Python 3.10+ and run from the repository root:
