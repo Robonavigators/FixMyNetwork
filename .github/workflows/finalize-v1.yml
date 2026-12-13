@@ -1,0 +1,46 @@
+name: Verify and finish the v1.0.0 draft
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/finalize-v1.yml']
+permissions:
+  contents: read
+jobs:
+  finalize:
+    if: github.repository == 'Robonavigators/FixMyNetwork'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Robonavigators/FixMyNetwork
+      CANDIDATE: 0879733346afd82a4cc7ddad239416a9812463b8a0ad57e5bb95072d51ba72b9
+    steps:
+      - name: Verify tested artifact, draft and tag; publish exact v1.0.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          die() { echo "::error::$1"; exit 1; }
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')" == "$GITHUB_SHA" ]] || die 'Main moved'
+          [[ "$(gh api "repos/$GH_REPO/git/ref/tags/v1.0.0" --jq '.object.sha')" == "$CANDIDATE" ]] || die 'Tag differs'
+          [[ "$(gh api "repos/$GH_REPO/actions/artifacts/16670996837" --jq '.workflow_run.id')" == '49101494950' ]] || die 'Artifact source differs'
+          [[ "$(gh api "repos/$GH_REPO/actions/artifacts/16670996837" --jq '.digest')" == 'sha256:63600d835f0e4fb1d172af7295fc5d2987849cbf2b85cf72c67b0818274d8e09' ]] || die 'Artifact digest differs'
+          gh api "repos/$GH_REPO/actions/artifacts/16670996837/zip" > package.zip
+          printf '%s  package.zip\n' '63600d835f0e4fb1d172af7295fc5d2987849cbf2b85cf72c67b0818274d8e09' | sha256sum -c
+          mkdir dist
+          file=FixMyNetwork-v1.0.0.zip
+          unzip -p package.zip "$file" > "dist/$file"
+          unzip -p package.zip SHA256SUMS > dist/SHA256SUMS
+          (cd dist; sha256sum --check --strict SHA256SUMS)
+          rm package.zip
+          draft="repos/$GH_REPO/releases/480323482"
+          gh api "$draft" --jq '.draft' | grep -Fx true || die 'Release is not the expected draft'
+          for name in "$file" SHA256SUMS; do
+            local_digest="$(sha256sum "dist/$name" | cut -d ' ' -f1)"
+            remote_digest="$(gh api "$draft/assets" --jq ".[] | select(.name == \"$name\" and .state == \"uploaded\") | .digest")"
+            [[ "$remote_digest" == "sha256:$local_digest" ]] || die "Draft digest differs for $name"
+          done
+          gh api --method PATCH "$draft" -f tag_name=v1.0.0 -F draft=false -f make_latest=true --silent
+          [[ "$(gh api "repos/$GH_REPO/releases/latest" --jq '.id')" == '480323482' ]] || die 'Latest does not show the verified release'
