@@ -15,6 +15,20 @@ Use the baseline first. Optional checks below belong on the affected host and wi
 | Docker / Home Assistant issue | Test on the host and guest/container separately; check the single known service and host mapping | A host pass is not a guest pass; published port and firewall rules may differ. |
 | Internet speed complaint | Discuss a trusted service, destination, traffic volume and approval, then record the actual result | Speed can vary by access medium, server and current traffic. No routine throughput test. |
 
+## Internet works, but DNS filtering is inconsistent
+
+Start with one affected client. Compare its current DNS settings (IPv4 and IPv6) with what the LAN advertises and what the filter uses upstream. If the client lists only the router, check which resolvers the router's DNS proxy is configured to use. A resolver listed second is not necessarily used only after the first stops responding.
+
+| Example configuration (synthetic) | What the evidence supports |
+| --- | --- |
+| The client gets both a filtering resolver and an unfiltered public resolver. | The unfiltered resolver is a possible bypass. The configuration does not prove which server answered a particular query. |
+| The client gets only the filter; the public resolver appears only in the filter's upstream settings. | That upstream entry is not evidence that the client bypasses the filter. |
+| Only the advertised settings are known, not the app's actual query path. | Inconclusive. Check for IPv6 DNS advertisements, browser or app encrypted DNS, VPN DNS, and cached answers. |
+
+If the user approves a single known test hostname, use the affected app's normal lookup path and compare the time and hostname against the filter's local query log. A matching entry supports that the filter saw that query; a missing entry alone does not prove bypass (logging may be off or the answer cached). Don't collect full logs, probe other devices, or change DNS settings during diagnosis.
+
+References: [Omada LAN DNS](https://support.omadanetworks.com/us/document/40077/), [AdGuard Home upstreams](https://adguard-dns.io/kb/adguard-home/configuration/#configuring-upstreams), [IPv6 router advertisements for DNS](https://www.rfc-editor.org/rfc/rfc8106.html).
+
 ## Read a report
 
 **Pass, warning and failure** are observations or rule-based classifications for checks that ran. **Untested** and **unavailable** mean no measurement. Findings can connect observations to a plausible cause, but should retain uncertainty until a scoped repeat test confirms it. A health score must not substitute for the checked/total coverage count.
